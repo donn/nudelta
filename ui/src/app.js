@@ -597,12 +597,12 @@ async function main() {
 
     redrawOptions();
 
-    window.ipc.onGetVersion((_, { version }) => {
+    window.ipc.onGetVersion(({ version }) => {
         console.log(version);
     });
     window.ipc.getVersion();
 
-    window.ipc.onGetKeyboardInfo((_, { info }) => {
+    window.ipc.onGetKeyboardInfo(({ info }) => {
         window.keyboardInfo = info;
         console.log(info);
         redrawKeyboard();
@@ -610,12 +610,12 @@ async function main() {
     });
     window.ipc.getKeyboardInfo();
 
-    window.ipc.onLoadConfig((_, { config }) => {
+    window.ipc.onLoadConfig(({ config }) => {
         window.config.unmarshall(config);
     });
 
-    window.ipc.onSaveConfig((e, { filePath }) => {
-        e.sender.send("save-config-reply", {
+    window.ipc.onSaveConfig(({ filePath }) => {
+        window.ipc.sendSaveConfigReply({
             config: window.config.marshall(),
             filePath,
         });

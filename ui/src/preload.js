@@ -17,13 +17,30 @@
 */
 const { contextBridge, ipcRenderer } = require("electron");
 
+// Never hand the IpcRendererEvent to the renderer: values crossing the
+// contextBridge lose their prototype, so event.sender arrives without its
+// ipcRenderer methods, and Electron's security guide recommends not exposing
+// the event at all. Forward only the event's payload instead.
 contextBridge.exposeInMainWorld("ipc", {
-    onLoadConfig: (callback) => ipcRenderer.on("load-config", callback),
-    onSaveConfig: (callback) => ipcRenderer.on("save-config", callback),
+    onLoadConfig: (callback) =>
+        ipcRenderer.on("load-config", (_event, { config }) =>
+            callback({ config })
+        ),
+    onSaveConfig: (callback) =>
+        ipcRenderer.on("save-config", (_event, { filePath }) =>
+            callback({ filePath })
+        ),
+    sendSaveConfigReply: (payload) =>
+        ipcRenderer.send("save-config-reply", payload),
     getKeyboardInfo: () => ipcRenderer.send("get-keyboard-info"),
     onGetKeyboardInfo: (callback) =>
-        ipcRenderer.on("get-keyboard-info-reply", callback),
+        ipcRenderer.on("get-keyboard-info-reply", (_event, { info }) =>
+            callback({ info })
+        ),
     sendConfig: (remap) => ipcRenderer.send("write-yaml", remap),
     getVersion: () => ipcRenderer.send("get-version"),
-    onGetVersion: (callback) => ipcRenderer.on("get-version-reply", callback),
+    onGetVersion: (callback) =>
+        ipcRenderer.on("get-version-reply", (_event, { version }) =>
+            callback({ version })
+        ),
 });
