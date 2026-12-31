@@ -87,9 +87,8 @@ function createWindow() {
                         label: "Save",
                         accelerator: "CommandOrControl+S",
                         click: async () => {
-                            let { filePath } = await dialog.showSaveDialog(
-                                mainWindow,
-                                {
+                            let { canceled, filePath } =
+                                await dialog.showSaveDialog(mainWindow, {
                                     title: "Save Remap File…",
                                     buttonLabel: "Save",
                                     filters: [
@@ -98,9 +97,12 @@ function createWindow() {
                                             extensions: ["yml", "yaml"],
                                         },
                                     ],
-                                    default: mainWindow.currentFile,
-                                }
-                            );
+                                    defaultPath: mainWindow.currentFile,
+                                });
+
+                            if (canceled || !filePath) {
+                                return;
+                            }
 
                             mainWindow.webContents.send("save-config", {
                                 filePath,
